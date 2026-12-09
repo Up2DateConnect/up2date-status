@@ -1,0 +1,43 @@
+# Keeps the public custom status page's data snapshot fresh.
+# Monitoring still runs via Uptime CI; this only updates gh-pages data/.
+name: Publish status page data
+on:
+  workflow_run:
+    workflows: ["Uptime CI", "Summary CI"]
+    types: [completed]
+  workflow_dispatch:
+concurrency:
+  group: publish-status-page
+  cancel-in-progress: true
+jobs:
+  publish:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - name: Checkout main (for summary.json)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Checkout gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+      - name: Refresh summary snapshot
+        run: |
+          mkdir -p site/data
+          cp main/history/summary.json site/data/summary.json
+      - name: Deploy
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          force_orphan: false
+          user_name: Up2Date Connect Status
+          user_email: status@up2dateconnect.com
+          commit_message: Refresh status page data snapshot
