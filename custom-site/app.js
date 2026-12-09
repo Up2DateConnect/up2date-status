@@ -12,14 +12,16 @@ const DATA_URLS = [
   "https://raw.githubusercontent.com/Up2DateConnect/up2date-status/main/history/summary.json",
 ];
 
+/**
+ * Only these appear on the public page.
+ * API, database, storage, background jobs, and backups stay monitored
+ * in the background — they are not listed for visitors.
+ */
+const PUBLIC_SLUGS = ["clinic-app", "help-docs", "website"];
+
 /** Friendly blurbs for people who are not engineers. */
 const DESCRIPTIONS = {
   "clinic-app": "The clinic portal used by staff and clients.",
-  api: "Core platform services that power the clinic app.",
-  database: "Where clinic records are stored securely.",
-  storage: "Secure file storage for documents and uploads.",
-  "background-jobs": "Emails, reminders, and scheduled tasks.",
-  backups: "Off-site copies that protect clinic data.",
   "help-docs": "Help center and product guides.",
   website: "The Up2Date Connect marketing website.",
 };
@@ -30,26 +32,31 @@ function statusLabel(status) {
   return status === "up" ? "Operational" : "Trouble";
 }
 
+function publicServices(all) {
+  const bySlug = new Map(all.map((s) => [s.slug, s]));
+  return PUBLIC_SLUGS.map((slug) => bySlug.get(slug)).filter(Boolean);
+}
+
 function overallState(services) {
   const down = services.filter((s) => s.status !== "up");
   if (down.length === 0) {
     return {
       kind: "ok",
       title: "All systems operational",
-      detail: "Clinic app, API, and supporting systems are responding normally.",
+      detail: "The clinic app, website, and help docs are responding normally.",
     };
   }
   if (down.length === services.length) {
     return {
       kind: "down",
-      title: "Widespread trouble",
-      detail: "Multiple systems are not responding. We are investigating.",
+      title: "Services unavailable",
+      detail: "We are looking into it. Please try again shortly.",
     };
   }
   const names = down.map((s) => s.name).join(", ");
   return {
     kind: "partial",
-    title: "Some systems need attention",
+    title: "Some services need attention",
     detail: `Currently affected: ${names}.`,
   };
 }
@@ -129,7 +136,8 @@ function setUpdated(ok) {
 
 async function refresh() {
   try {
-    const services = await loadSummary();
+    const all = await loadSummary();
+    const services = publicServices(all);
     renderOverall(services);
     renderServices(services);
     setUpdated(true);
