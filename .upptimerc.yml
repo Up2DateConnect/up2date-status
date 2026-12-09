@@ -38,7 +38,8 @@ sites:
     url: https://apis.up2dateconnect.com/api/health/
     headers:
       - "X-Health-Token: $HEALTH_DETAIL_TOKEN"
-    __dangerous__body_down_if_text_missing: '"backup": "ok"'
+    # ok, or pending only while backend still treats young pending as healthy
+    __dangerous__body_down_if_regex_missing: '"backup": "(ok|pending)"'
 
   - name: Help docs
     url: https://docs.up2dateconnect.com/
