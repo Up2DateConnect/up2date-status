@@ -58,5 +58,8 @@ status-website:
       href: /
     - title: Website
       href: https://up2dateconnect.com/
-    - title: GitHub
-      href: https://github.com/$OWNER/$REPO
+    - title: Help
+      href: https://docs.up2dateconnect.com/
+
+i18n:
+  footer: "Up2Date Connect service status"
