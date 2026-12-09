@@ -19,6 +19,19 @@ const DATA_URLS = [
  */
 const PUBLIC_SLUGS = ["clinic-app", "help-docs", "website"];
 
+/**
+ * Quiet checks that decide whether "Clinic app" is really usable.
+ * If any of these are down, Clinic app shows Trouble — without naming them.
+ * Backups stay internal-only and do not flip the clinic app line.
+ */
+const CLINIC_APP_DEPENDENCIES = [
+  "clinic-app",
+  "api",
+  "database",
+  "storage",
+  "background-jobs",
+];
+
 /** Friendly blurbs for people who are not engineers. */
 const DESCRIPTIONS = {
   "clinic-app": "The clinic portal used by staff and clients.",
@@ -32,9 +45,32 @@ function statusLabel(status) {
   return status === "up" ? "Operational" : "Trouble";
 }
 
+function isUp(service) {
+  return service && service.status === "up";
+}
+
+function clinicAppStatus(bySlug) {
+  const allOk = CLINIC_APP_DEPENDENCIES.every((slug) => isUp(bySlug.get(slug)));
+  const base = bySlug.get("clinic-app");
+  if (!base) return null;
+  return {
+    ...base,
+    name: "Clinic app",
+    slug: "clinic-app",
+    status: allOk ? "up" : "down",
+  };
+}
+
 function publicServices(all) {
   const bySlug = new Map(all.map((s) => [s.slug, s]));
-  return PUBLIC_SLUGS.map((slug) => bySlug.get(slug)).filter(Boolean);
+  const rows = [];
+  const clinic = clinicAppStatus(bySlug);
+  if (clinic) rows.push(clinic);
+  for (const slug of ["help-docs", "website"]) {
+    const row = bySlug.get(slug);
+    if (row) rows.push(row);
+  }
+  return rows;
 }
 
 function overallState(services) {
