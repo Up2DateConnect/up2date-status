@@ -1,31 +1,62 @@
-# Change these first
-owner: upptime # Your GitHub organization or username, where this repository lives
-repo: upptime # The name of this repository
+# Up2Date Connect public status (Upptime)
+owner: Up2DateConnect
+repo: up2date-status
+
+# Strict allowlist: only this secret may be injected into checks
+secrets:
+  - HEALTH_DETAIL_TOKEN
 
 sites:
-  - name: Google
-    url: https://www.google.com
-  - name: Wikipedia
-    url: https://en.wikipedia.org
-  - name: Hacker News
-    url: https://news.ycombinator.com
-  - name: Secret Site
-    url: $SECRET_SITE
+  - name: Clinic app
+    url: https://app.up2dateconnect.com/
+
+  - name: API
+    url: https://apis.up2dateconnect.com/api/health/
+    headers:
+      - "X-Health-Token: $HEALTH_DETAIL_TOKEN"
+    __dangerous__body_down_if_text_missing: '"status": "ok"'
+
+  - name: Database
+    url: https://apis.up2dateconnect.com/api/health/
+    headers:
+      - "X-Health-Token: $HEALTH_DETAIL_TOKEN"
+    __dangerous__body_down_if_text_missing: '"database": "ok"'
+
+  - name: Storage
+    url: https://apis.up2dateconnect.com/api/health/
+    headers:
+      - "X-Health-Token: $HEALTH_DETAIL_TOKEN"
+    __dangerous__body_down_if_text_missing: '"storage": "ok"'
+
+  - name: Background jobs
+    url: https://apis.up2dateconnect.com/api/health/
+    headers:
+      - "X-Health-Token: $HEALTH_DETAIL_TOKEN"
+    __dangerous__body_down_if_text_missing: '"worker": "ok"'
+
+  - name: Backups
+    url: https://apis.up2dateconnect.com/api/health/
+    headers:
+      - "X-Health-Token: $HEALTH_DETAIL_TOKEN"
+    __dangerous__body_down_if_text_missing: '"backup": "ok"'
+
+  - name: Help docs
+    url: https://docs.up2dateconnect.com/
+
+  - name: Website
+    url: https://up2dateconnect.com/
 
 status-website:
-  # Add your custom domain name, or remove the `cname` line if you don't have a domain
-  # Uncomment the `baseUrl` line if you don't have a custom domain and add your repo name there
-  cname: demo.upptime.js.org
-  # baseUrl: /your-repo-name
-  logoUrl: https://raw.githubusercontent.com/upptime/upptime.js.org/master/static/img/icon.svg
-  name: Upptime
-  introTitle: "**Upptime** is the open-source uptime monitor and status page, powered entirely by GitHub."
-  introMessage: This is a sample status page which uses **real-time** data from our [GitHub repository](https://github.com/upptime/upptime). No server required — just GitHub Actions, Issues, and Pages. [**Get your own for free**](https://github.com/upptime/upptime)
+  cname: status.up2dateconnect.com
+  name: Up2Date Connect Status
+  logoUrl: https://up2dateconnect.com/brand/logo-dark.webp
+  introTitle: "**Up2Date Connect** service status — clinic app, API, and supporting systems."
+  introMessage: "This page is updated automatically. Incidents and maintenance notes appear here when something is wrong or planned."
+  theme: light
   navbar:
     - title: Status
       href: /
+    - title: Website
+      href: https://up2dateconnect.com/
     - title: GitHub
       href: https://github.com/$OWNER/$REPO
-
-# Upptime also supports notifications, assigning issues, and more
-# See https://upptime.js.org/docs/configuration
